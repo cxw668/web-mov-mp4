@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Web MOV → MP4 · 前端静态资源格式转换</title>
+  <link rel="stylesheet" href="./src/styles.css" />
+  <script type="importmap">
+  {
+    "imports": {
+      "@ffmpeg/ffmpeg": "https://unpkg.com/@ffmpeg/ffmpeg@0.12.10/dist/esm/index.js",
+      "@ffmpeg/util": "https://unpkg.com/@ffmpeg/util@0.12.1/dist/esm/index.js"
+    }
+  }
+  </script>
+</head>
+<body>
+  <main class="wrap">
+    <header>
+      <h1>MOV → MP4</h1>
+      <p class="sub">纯前端转换，文件不离开浏览器 · 基于 ffmpeg.wasm</p>
+    </header>
+
+    <section id="drop" class="drop">
+      <input id="file" type="file" accept=".mov,video/quicktime" hidden />
+      <p class="drop-title">拖入 .mov，或 <button id="pick" class="link">选择文件</button></p>
+      <p id="fileName" class="file-name"></p>
+    </section>
+
+    <section class="controls">
+      <button id="convert" disabled>转换为 MP4</button>
+      <span id="status" class="status"></span>
+    </section>
+
+    <section class="result">
+      <video id="preview" controls hidden></video>
+      <a id="download" class="download" hidden download>下载 MP4</a>
+    </section>
+
+    <section class="samples">
+      <h2>测试样本</h2>
+      <p>把 <code>test-resources/h264/*.mov</code> 拖进来即可（需先运行 <code>scripts/download-samples.sh</code>）。</p>
+    </section>
+  </main>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

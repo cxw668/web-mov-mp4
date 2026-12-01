@@ -1,0 +1,11 @@
+# Dependencies / build output
+node_modules/
+dist/
+.DS_Store
+
+# Large fallback samples (HEVC / ProRes) — keep repo small; re-fetch via script
+test-resources/hevc/*.mov
+test-resources/hevc/*.tar.gz
+test-resources/prores/*.mov
+
+# Keep the small H.264 samples tracked on purpose (native-path fixtures).
