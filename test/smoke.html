@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>smoke</title>
+  <script type="importmap">
+  {
+    "imports": {
+      "@ffmpeg/ffmpeg": "../vendor/ffmpeg/index.js",
+      "@ffmpeg/util": "https://unpkg.com/@ffmpeg/util@0.12.1/dist/esm/index.js"
+    }
+  }
+  </script>
+</head>
+<body>
+  <pre id="out">starting…</pre>
+  <script type="module">
+    import { loadFFmpeg, convertToMp4 } from '../src/converter.js';
+    const out = document.getElementById('out');
+    const log = (m) => { out.textContent += '\n' + m; console.log(m); };
+    try {
+      log('fetching sample…');
+      const resp = await fetch('/test-resources/h264/sample-3s.mov');
+      const blob = await resp.blob();
+      const file = new File([blob], 'sample-3s.mov', { type: 'video/quicktime' });
+      log('sample bytes=' + blob.size);
+      log('loading ffmpeg.wasm…');
+      await loadFFmpeg();
+      log('converting…');
+      const mp4 = await convertToMp4(file, { onProgress: (p) => { out.dataset.progress = String(p); } });
+      log('RESULT ok type=' + mp4.type + ' bytes=' + mp4.size);
+      // Validate the produced MP4 is decodable by the browser.
+      const v = document.createElement('video');
+      v.src = URL.createObjectURL(mp4);
+      await new Promise((res) => { v.addEventListener('loadeddata', () => res(), { once: true }); v.addEventListener('error', () => res(), { once: true }); setTimeout(res, 5000); });
+      log('preview ' + (v.videoWidth ? ('decodable ' + v.videoWidth + 'x' + v.videoHeight) : 'NOT decodable'));
+      out.dataset.done = '1';
+    } catch (e) {
+      log('RESULT error ' + e.message);
+      out.dataset.done = 'err';
+    }
+  </script>
+</body>
+</html>
